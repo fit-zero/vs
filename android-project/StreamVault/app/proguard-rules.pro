@@ -1,0 +1,3 @@
+-keep class com.streamvault.app.domain.model.** { *; }
+-keepclassmembers class com.streamvault.app.domain.model.** { *; }
+-dontwarn com.google.firebase.**

@@ -1,0 +1,49 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --sv-bg: #090b10;
+    --sv-surface: #131722;
+    --sv-surface-elevated: #1c2233;
+    --sv-border: rgba(148, 163, 184, 0.14);
+    --sv-cyan: #38bdf8;
+    --sv-amber: #f59e0b;
+    --sv-emerald: #10b981;
+    --sv-crimson: #ef4444;
+  }
+
+  html {
+    font-family: "Plus Jakarta Sans", "Noto Sans Thai", system-ui, -apple-system, sans-serif;
+    background-color: #090b10;
+    color: #f1f5f9;
+    letter-spacing: 0.005em;
+  }
+
+  code, pre, .font-mono {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Custom sleek scrollbar for dark cinema code & vault views */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #090b10;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1c2233;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #2b344d;
+}

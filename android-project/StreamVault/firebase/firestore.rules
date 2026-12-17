@@ -1,0 +1,114 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn() &&
+        request.auth.token.email != null &&
+        request.auth.token.email_verified == true;
+    }
+
+    function isOwner(data) {
+      return isSignedIn() && request.auth.uid == data.ownerId;
+    }
+
+    function isNotExpired(data) {
+      return data.expiresAt == null || data.expiresAt > request.time.toMillis();
+    }
+
+    function isLinkActive(data) {
+      return data.linkRevoked == false && isNotExpired(data);
+    }
+
+    function isValidAccessMode(mode) {
+      return mode in ['PRIVATE', 'RESTRICTED', 'UNLISTED', 'PUBLIC'];
+    }
+
+    match /videos/{videoId} {
+      // List queries allowed only for owner, PUBLIC feed, or RESTRICTED allowedEmails
+      allow list: if isSignedIn() && (
+        isOwner(resource.data) ||
+        (resource.data.accessMode == 'PUBLIC' && isLinkActive(resource.data)) ||
+        (
+          resource.data.accessMode == 'RESTRICTED' &&
+          isVerifiedEmail() &&
+          isLinkActive(resource.data) &&
+          request.auth.token.email.lower() in resource.data.allowedEmails
+        )
+      );
+
+      // Single document get enforces all 4 visibility tiers
+      allow get: if isSignedIn() && (
+        isOwner(resource.data) ||
+        (resource.data.accessMode == 'PUBLIC' && isLinkActive(resource.data)) ||
+        (
+          resource.data.accessMode == 'UNLISTED' &&
+          isLinkActive(resource.data)
+        ) ||
+        (
+          resource.data.accessMode == 'RESTRICTED' &&
+          isVerifiedEmail() &&
+          isLinkActive(resource.data) &&
+          request.auth.token.email.lower() in resource.data.allowedEmails
+        )
+      );
+
+      allow create: if isSignedIn() &&
+        request.resource.data.ownerId == request.auth.uid &&
+        isValidAccessMode(request.resource.data.accessMode) &&
+        request.resource.data.allowedEmails is list &&
+        request.resource.data.allowedEmails.size() <= 20;
+
+      allow update: if isSignedIn() && (
+        (
+          isOwner(resource.data) &&
+          request.resource.data.ownerId == resource.data.ownerId &&
+          isValidAccessMode(request.resource.data.accessMode) &&
+          request.resource.data.allowedEmails is list &&
+          request.resource.data.allowedEmails.size() <= 20
+        ) ||
+        (
+          // Viewers with access may only increment viewCount by 1
+          isLinkActive(resource.data) &&
+          resource.data.accessMode != 'PRIVATE' &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['viewCount']) &&
+          request.resource.data.viewCount == resource.data.viewCount + 1
+        )
+      );
+
+      allow delete: if isOwner(resource.data);
+
+      match /accessLogs/{logId} {
+        allow read: if isSignedIn() &&
+          get(/databases/$(database)/documents/videos/$(videoId)).data.ownerId == request.auth.uid;
+
+        allow create: if isSignedIn() &&
+          request.resource.data.eventType in ['STREAM', 'LINK_OPEN', 'PASSWORD_FAILED'] &&
+          request.resource.data.keys().hasAll(['eventType', 'actorEmail', 'resolutionPlayed', 'timestamp']);
+      }
+    }
+
+    match /shareLinks/{shareCode} {
+      // Never allow listing all share links
+      allow list: if false;
+
+      allow get: if isSignedIn() && (
+        isOwner(resource.data) ||
+        (
+          resource.data.accessMode in ['PUBLIC', 'UNLISTED', 'RESTRICTED'] &&
+          isLinkActive(resource.data)
+        )
+      );
+
+      allow create, update: if isSignedIn() &&
+        request.resource.data.ownerId == request.auth.uid &&
+        isValidAccessMode(request.resource.data.accessMode);
+
+      allow delete: if isOwner(resource.data);
+    }
+  }
+}

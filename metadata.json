@@ -1,0 +1,6 @@
+{
+  "name": "StreamVault",
+  "description": "ระบบคลาวด์ฝากและสตรีมมิ่งวิดีโอพร้อมจัดการสิทธิ์ความปลอดภัย 4 ระดับ, แปลงความละเอียด 360p-1080p เบื้องหลัง และตัวเล่น ABR พร้อมดาวน์โหลดซอร์สโค้ด Android Kotlin เต็มรูปแบบ",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">StreamVault</string>
+    <string name="default_web_client_id" translatable="false">YOUR_WEB_CLIENT_ID.apps.googleusercontent.com</string>
+    <string name="transcode_channel_name">การแปลงวิดีโอเบื้องหลัง</string>
+    <string name="transcode_channel_desc">แจ้งความคืบหน้าการแปลงไฟล์วิดีโอ 360p ถึง 1080p</string>
+</resources>
